@@ -5,50 +5,69 @@
 <title>Sterowanie pokazem QoS</title>
 </head>
 <body>
-<h1>Sterowanie pokazem QoS</h1>
-<p>Obraz jest w osobnym oknie ffplay. Zmiana scenariusza trwa kilka sekund.</p>
-<p><b>Teraz:</b> <span id="teraz">uruchamianie…</span></p>
-<p id="blad"></p>
+<b>Teraz:</b> <span id="teraz">uruchamianie…</span> <span id="blad"></span>
+<br><small>Obraz jest w osobnym oknie ffplay. Zmiana trwa kilka sekund.</small>
 
-<h2>Testy z filmu</h2>
-<p>Test 1, utrata pakietów: <button data-w="A">A</button> <button data-w="B1">B1</button></p>
-<p>Test 2, opóźnienie i jitter: <button data-w="C2">C2</button> <button data-w="C3">C3</button></p>
-<p>Test 3, przepustowość łącza: <button data-w="D2">D2</button> <button data-w="D3">D3</button></p>
-<p>Test 4, przeciążenie bez QoS: <button data-w="F070">F070</button> <button data-w="F120">F120</button></p>
-<p>Test 5, bez QoS kontra z QoS: <button data-w="F120">F120</button> <button data-w="G120">G120</button></p>
-
-<h2>Wszystkie warianty</h2>
-<ul id="wszystkie"></ul>
-
+<table cellpadding="6">
+<tr>
+<td valign="top">
+<b>Testy z filmu</b>
+<p>1. Utrata pakietów:<br><button data-w="A"></button> <button data-w="B1"></button></p>
+<p>2. Opóźnienie i jitter:<br><button data-w="C2"></button> <button data-w="C3"></button></p>
+<p>3. Przepustowość łącza:<br><button data-w="D2"></button> <button data-w="D3"></button></p>
+<p>4. Przeciążenie bez QoS:<br><button data-w="F070"></button> <button data-w="F120"></button></p>
+<p>5. Bez QoS kontra z QoS:<br><button data-w="F120"></button> <button data-w="G120"></button></p>
 <p><button id="koniec">Zakończ pokaz</button></p>
+</td>
+<td valign="top">
+<b>Wszystkie scenariusze</b>
+<div id="wszystkie"></div>
+</td>
+</tr>
+</table>
 
 <script>
 const $ = id => document.getElementById(id);
+const GRUPY = [
+  ["Bez zakłóceń", /^A$/],
+  ["Utrata pakietów", /^B/],
+  ["Opóźnienie i jitter", /^C/],
+  ["Ograniczona przepustowość", /^D/],
+  ["Przepustowość + opóźnienie", /^E/],
+  ["Przeciążenie ruchem tła, bez QoS", /^F/],
+  ["Przeciążenie ruchem tła, z QoS", /^G/],
+];
 let zbudowane = false;
 
-function ustaw(w) {
-  fetch("/api/wariant?nazwa=" + encodeURIComponent(w), { method: "POST" }).then(odswiez);
+function zbuduj(warianty) {
+  for (const [tytul, wzor] of GRUPY) {
+    const p = document.createElement("p");
+    p.append(tytul + ":", document.createElement("br"));
+    for (const w of Object.keys(warianty).filter(k => wzor.test(k))) {
+      const b = document.createElement("button");
+      b.dataset.w = w;
+      p.append(b, " ");
+    }
+    $("wszystkie").append(p);
+  }
+  for (const b of document.querySelectorAll("button[data-w]")) b.textContent = warianty[b.dataset.w];
+  zbudowane = true;
 }
 
 async function odswiez() {
   let s;
   try { s = await (await fetch("/api/stan")).json(); }
   catch { $("teraz").textContent = "brak połączenia z panel.py"; return; }
-  if (!zbudowane) {
-    for (const [w, opis] of Object.entries(s.warianty)) {
-      const li = document.createElement("li"), b = document.createElement("button");
-      b.dataset.w = w; b.textContent = w;
-      li.append(b, " " + opis);
-      $("wszystkie").append(li);
-    }
-    zbudowane = true;
-  }
-  $("teraz").textContent = s.przelaczanie ? "przełączanie…" : (s.wariant ? `${s.wariant}: ${s.opis}` : "uruchamianie…");
+  if (!zbudowane) zbuduj(s.warianty);
+  $("teraz").textContent = s.przelaczanie ? "przełączanie…" : (s.opis || "uruchamianie…");
   $("blad").textContent = s.blad || "";
   for (const b of document.querySelectorAll("button[data-w]")) b.disabled = s.przelaczanie;
 }
 
-document.addEventListener("click", e => { if (e.target.dataset.w) ustaw(e.target.dataset.w); });
+document.addEventListener("click", e => {
+  const w = e.target.dataset.w;
+  if (w) fetch("/api/wariant?nazwa=" + encodeURIComponent(w), { method: "POST" }).then(odswiez);
+});
 $("koniec").onclick = () => {
   fetch("/api/koniec", { method: "POST" });
   document.body.textContent = "Pokaz zakończony. Można zamknąć tę kartę.";
