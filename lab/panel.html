@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Pokaz na żywo: QoS a jakość wideo</title>
+<style>
+  :root { --granat:#111A2E; --karta:#1A2540; --linia:#2C3A5C; --tekst:#C3CCDA; --jasny:#F4F5F7; --pom:#F08A4B; --nieb:#8DBBF2; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--granat); color:var(--tekst); font:16px/1.4 "Segoe UI", Arial, sans-serif; padding:24px 32px; }
+  h1 { color:var(--jasny); font-size:22px; font-weight:600; margin-bottom:16px; }
+  .uklad { display:grid; grid-template-columns:minmax(0, 960px) 380px; gap:24px; align-items:start; }
+  .tytul { color:var(--pom); font-size:28px; font-weight:600; }
+  .opis { font-size:18px; margin:4px 0 12px; min-height:25px; }
+  .ekran { position:relative; background:#000; border-radius:8px; overflow:hidden; aspect-ratio:16/9; }
+  .ekran img { width:100%; height:100%; object-fit:contain; display:block; }
+  .zaslona { position:absolute; inset:0; display:none; align-items:center; justify-content:center;
+             background:rgba(17,26,46,.7); color:var(--jasny); font-size:24px; }
+  .zaslona.on { display:flex; }
+  .info { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+  .karta { background:var(--karta); border:1px solid var(--linia); border-radius:8px; padding:14px 16px; }
+  .karta h2 { color:var(--jasny); font-size:15px; font-weight:600; margin-bottom:8px; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  td, th { padding:3px 6px; text-align:right; } td:first-child, th:first-child { text-align:left; }
+  th { color:#9AA6B8; font-weight:600; }
+  .test { margin-bottom:12px; }
+  .test .n { color:var(--pom); font-size:15px; font-weight:600; margin-bottom:6px; }
+  .pary { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  button { background:#24304F; color:var(--jasny); border:1px solid var(--linia); border-radius:6px; padding:8px 10px;
+           font:inherit; font-size:14px; text-align:left; cursor:pointer; }
+  button b { display:block; font-size:15px; }
+  button:hover:not(:disabled) { border-color:var(--nieb); }
+  button.akt { background:#2B5FC7; border-color:var(--nieb); }
+  button:disabled { opacity:.5; cursor:wait; }
+  details { margin-top:8px; } summary { cursor:pointer; color:var(--jasny); margin-bottom:8px; }
+  .wszystkie { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; }
+  .wszystkie button { padding:6px 8px; font-size:13px; }
+  .blad { color:#FF9B8A; margin-top:8px; }
+  .koniec { margin-top:16px; width:100%; text-align:center; background:#5A2230; }
+</style>
+</head>
+<body>
+<h1>Pokaz na żywo: wpływ QoS na jakość transmisji wideo (H1 → VyOS → H2)</h1>
+<div class="uklad">
+  <div>
+    <p class="tytul" id="tytul">Uruchamianie…</p>
+    <p class="opis" id="opis"></p>
+    <div class="ekran">
+      <img src="/wideo" alt="Obraz odebrany przez H2 po przejściu przez router VyOS">
+      <div class="zaslona" id="zaslona">Przełączanie konfiguracji routera…</div>
+    </div>
+    <div class="info">
+      <div class="karta">
+        <h2>Kolejki routera na łączu do H2 (na żywo, co 1 s)</h2>
+        <table><thead><tr><th>kolejka</th><th>pakiety/s</th><th>odrzucone/s</th><th>w kolejce</th></tr></thead>
+          <tbody id="kolejki"></tbody></table>
+      </div>
+      <div class="karta">
+        <h2>Wynik z pomiarów (seria1, średnia z 5 powtórzeń)</h2>
+        <table><tbody id="wynik"></tbody></table>
+      </div>
+    </div>
+    <p class="blad" id="blad"></p>
+  </div>
+  <div>
+    <div id="testy"></div>
+    <details>
+      <summary>Wszystkie warianty (A–G)</summary>
+      <div class="wszystkie" id="wszystkie"></div>
+    </details>
+    <button class="koniec" id="koniec">Zakończ pokaz</button>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const liczba = (v, d = 1) => v == null ? "–" : v.toFixed(d).replace(".", ",");
+let zbudowane = false, przyciski = [];
+
+function przycisk(nazwa, opis, krotki) {
+  const b = document.createElement("button");
+  b.dataset.w = nazwa;
+  const t = document.createElement("b"); t.textContent = nazwa; b.append(t);
+  if (!krotki) b.append(document.createTextNode(opis));
+  else b.title = opis;
+  b.onclick = () => fetch("/api/wariant?nazwa=" + encodeURIComponent(nazwa), { method: "POST" }).then(odswiez);
+  przyciski.push(b);
+  return b;
+}
+
+function zbuduj(s) {
+  for (const t of s.testy) {
+    const d = document.createElement("div"); d.className = "test";
+    const n = document.createElement("p"); n.className = "n"; n.textContent = t.tytul; d.append(n);
+    const p = document.createElement("div"); p.className = "pary";
+    for (const w of t.warianty) p.append(przycisk(w, s.warianty[w], false));
+    d.append(p); $("testy").append(d);
+  }
+  for (const [w, opis] of Object.entries(s.warianty)) $("wszystkie").append(przycisk(w, opis, true));
+  zbudowane = true;
+}
+
+function wiersz(...komorki) {
+  const tr = document.createElement("tr");
+  for (const k of komorki) { const td = document.createElement("td"); td.textContent = k; tr.append(td); }
+  return tr;
+}
+
+async function odswiez() {
+  let s;
+  try { s = await (await fetch("/api/stan")).json(); } catch { $("blad").textContent = "Brak połączenia z panelem (czy panel.py działa?)"; return; }
+  if (!zbudowane) zbuduj(s);
+  const w = s.wariant;
+  const test = s.testy.find(t => t.warianty.includes(w));
+  $("tytul").textContent = w ? (test ? test.tytul : "Wariant " + w) : "Uruchamianie…";
+  $("opis").textContent = w ? `${w}: ${s.opis}` : "";
+  $("zaslona").classList.toggle("on", s.przelaczanie);
+  $("blad").textContent = s.blad || "";
+  for (const b of przyciski) { b.disabled = s.przelaczanie; b.classList.toggle("akt", b.dataset.w === w); }
+
+  const k = $("kolejki"); k.replaceChildren();
+  if (!s.kolejki.length) k.append(wiersz(s.przelaczanie ? "…" : "brak kolejki (łącze bez ograniczeń)", "", "", ""));
+  for (const q of s.kolejki) k.append(wiersz(q.kolejka, q.pakiety_s, q.odrzucone_s, q.w_kolejce));
+
+  const r = s.wyniki[w], t = $("wynik"); t.replaceChildren();
+  if (!r) t.append(wiersz("brak wyników w repozytorium", ""));
+  else {
+    t.append(wiersz("VMAF (99,5 = jak oryginał)", liczba(r.vmaf)));
+    t.append(wiersz("utrata pakietów wideo", liczba(r.utrata_proc, 2) + " %"));
+    t.append(wiersz("opóźnienie średnie", liczba(r.opoznienie_srednie_ms) + " ms"));
+    t.append(wiersz("jitter (RFC 3550)", liczba(r.jitter_sredni_ms, 2) + " ms"));
+  }
+}
+
+$("koniec").onclick = () => {
+  if (!confirm("Zakończyć pokaz? Router wróci do stanu bez zakłóceń.")) return;
+  fetch("/api/koniec", { method: "POST" });
+  document.body.innerHTML = "<h1>Pokaz zakończony. Można zamknąć tę kartę.</h1>";
+  clearInterval(timer);
+};
+const timer = setInterval(odswiez, 1000);
+odswiez();
+</script>
+</body>
+</html>

@@ -10,24 +10,52 @@ plus **H3/H4** (ruch tła iperf3). Wąskim gardłem jest interfejs `eth1` router
 | h2 | 10.10.2.10 | VLC odbiera RTP i zapisuje strumień, tcpdump |
 | h3, h4 | 10.10.3.10, .11 | ruch tła UDP (iperf3) w scenariuszach F/G |
 
-## Wymagania
+## Szybki start (dla każdego, kto pobierze repozytorium)
 
-Windows + Docker Desktop (WSL2), Python 3 z `matplotlib`, FFmpeg z libvmaf (`winget install Gyan.FFmpeg`).
-Obrazy: `qos-host:1` (budowany z `host/Dockerfile`) i `vyos:rolling-20261203` (import z ISO VyOS, patrz niżej).
-
-## Użycie
+Wymagania: **Windows z Docker Desktop (WSL2)** albo Linux z Dockerem, **Python 3** (sam pokaz nie potrzebuje
+żadnych dodatkowych pakietów). Do pomiarów i analizy dodatkowo `matplotlib` (`py -m pip install matplotlib`)
+i FFmpeg z libvmaf (`winget install Gyan.FFmpeg`).
 
 ```powershell
-docker compose up -d                                   # start (VyOS potrzebuje ~20 s)
+git clone https://github.com/Swinek/uiam.git
+cd uiam\lab
+docker compose up -d        # za pierwszym razem buduje obrazy: VyOS z oficjalnego ISO (~650 MB) i hosty, 10-15 min
+py panel.py                 # pokaz na żywo w przeglądarce: http://localhost:8765
+```
+
+Obrazy budują się same (`obraz-vyos/Dockerfile` pobiera ISO VyOS i wyciąga z niego system, `host/Dockerfile` to
+hosty H1-H4 z VLC, iperf3, tcpdump i FFmpeg). Gdyby ISO zniknęło z serwera VyOS (wersje nightly są czasem usuwane),
+można podać inne: `docker compose build --build-arg VYOS_ISO_URL=<adres ISO> vyos` albo przekazać gotowe obrazy:
+`docker save vyos:rolling-20261203 qos-host:1 -o obrazy.tar`, a u siebie `docker load -i obrazy.tar`.
+
+## Pokaz na żywo (`panel.py`)
+
+`py panel.py` uruchamia laboratorium, H1 zaczyna nadawać film w pętli przez VyOS do H2, a w przeglądarce otwiera się
+panel: obraz odebrany przez H2 (dokładnie to, co przeszło przez router), przyciski scenariuszy, liczniki kolejek
+routera na żywo (pakiety/s, odrzucone/s) i średnie wyniki z pomiarów dla wybranego wariantu.
+
+- Przyciski ułożone są w te same 5 testów co film `wyniki/seria1/porownanie_qos.mp4`
+  (A/B1, C2/C3, D2/D3, F070/F120, F120/G120); pod „Wszystkie warianty" są wszystkie 23.
+- Kliknięcie zmienia konfigurację routera w trakcie transmisji (VyOS `commit` + `tc`), zwykle w kilka-kilkanaście
+  sekund; transmisja się nie przerywa.
+- „Zakończ pokaz" albo Ctrl+C w terminalu przywraca router do stanu bez zakłóceń.
+- Obraz idzie do przeglądarki przez `docker exec` (FFmpeg w H2 -> klatki JPEG), więc nie trzeba ffplay ani zgody zapory.
+- Port zajęty? `py panel.py --port 8766`.
+
+Wersja terminalowa (bez przeglądarki, okno ffplay, Enter = następny wariant): `py demo.py F120 G120`.
+
+## Pomiary i analiza
+
+```powershell
 py pomiary.py --kalibracja                             # sprawdzenie środowiska: ping, netem 50 ms, TBF 5 Mb/s
 py pomiary.py all --powtorzenia 5 --sesja seria1       # pełna seria (~55 min); albo np. "C" / "F G" / "B1 D3"
 py analiza.py wyniki/seria1                            # metryki -> wyniki.csv, podsumowanie.csv (~15 min)
 py wykresy.py wyniki/seria1                            # wykresy + czułość metryk
-py demo.py F100 G100                                   # pokaz na żywo (Enter = zmiana scenariusza)
 docker compose down                                    # koniec
 ```
 
-Pomiarów nie da się prowadzić równolegle z pokazem (to te same kontenery).
+Pomiarów nie da się prowadzić równolegle z pokazem (to te same kontenery). Gotowe wyniki serii `seria1` są
+w repozytorium (`wyniki/seria1/wyniki_ostateczne.md`); surowe pliki pcap i nagrania tylko lokalnie (`.gitignore`).
 
 ## Scenariusze (`scenariusze.py`)
 
@@ -77,14 +105,8 @@ w Wiresharku (Telephony → RTP → RTP Streams; port 5004 zdekodować jako RTP)
 12. **Przebiegi przeplatane** (powtórzenie 1 wszystkich wariantów, potem 2…), żeby ewentualny dryf środowiska nie obciążał
     jednego scenariusza. Przebiegi z obciążeniem CPU > 80% są oznaczane w logu.
 
-## Odtworzenie obrazu VyOS
+## Obraz VyOS
 
-```bash
-curl -LO https://github.com/vyos/vyos-nightly-build/releases/download/2026.12.03-0022-rolling/vyos-2026.12.03-0022-rolling-generic-amd64.iso
-docker run --rm -v "$PWD":/dl debian:bookworm-slim sh -c "apt-get update && apt-get install -y squashfs-tools libarchive-tools && \
-  cd /tmp && bsdtar -xf /dl/vyos-*.iso live/filesystem.squashfs && unsquashfs -d /rootfs live/filesystem.squashfs && tar -C /rootfs -cf /dl/vyos-rootfs.tar ."
-docker import vyos-rootfs.tar vyos:rolling-20261203
-docker build -t qos-host:1 host/
-```
-
-Dla innych osób z zespołu najprościej: `docker save vyos:rolling-20261203 qos-host:1 -o obrazy.tar` i `docker load -i obrazy.tar`.
+`obraz-vyos/Dockerfile` robi automatycznie to samo co ręcznie: pobiera ISO VyOS rolling 2026.12.03, wyciąga
+`live/filesystem.squashfs` i tworzy z niego obraz Dockera `vyos:rolling-20261203`. Router startuje z `/sbin/init`
+w trybie uprzywilejowanym, z modułami jądra hosta (`/lib/modules`) - potrzebne dla `tc` (netem, HTB, TBF).

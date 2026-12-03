@@ -14,6 +14,7 @@ networks:
 
 x-host: &host
   image: qos-host:1
+  build: ./host            # budowany automatycznie przy pierwszym docker compose up
   cap_add: [ NET_ADMIN, NET_RAW ]
   volumes:
     - ./media:/media:ro
@@ -23,6 +24,7 @@ x-host: &host
 services:
   vyos:
     image: vyos:rolling-20261203
+    build: ./obraz-vyos      # przy pierwszym uruchomieniu: pobranie ISO VyOS (~650 MB) i budowa obrazu, 5-10 min
     container_name: vyos
     hostname: vyos
     privileged: true

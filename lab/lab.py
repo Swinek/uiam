@@ -34,8 +34,12 @@ def sh(container, script, **kw):
 
 def vyos_conf(name):
     """Wczytuje plik vyos/conf/<name> w jednej sesji configure + commit."""
-    out = dx("vyos", "su", "vyos", "-c", f"vbash /lab-vyos/vyos-cfg.sh /lab-vyos/conf/{name}", check=False)
-    if "BLAD" in out or "Commit failed" in out:
+    for _ in range(30):  # zaraz po starcie VyOS może jeszcze kończyć własny commit konfiguracji startowej
+        out = dx("vyos", "su", "vyos", "-c", f"vbash /lab-vyos/vyos-cfg.sh /lab-vyos/conf/{name}", check=False)
+        if "temporarily locked" not in out:
+            break
+        time.sleep(3)
+    if "BLAD" in out or "Commit failed" in out or "temporarily locked" in out:
         raise RuntimeError(f"VyOS: błąd konfiguracji {name}:\n{out}")
     return out
 
