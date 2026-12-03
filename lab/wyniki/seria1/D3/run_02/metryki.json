@@ -25,13 +25,14 @@
   "najdluzsza_przerwa_ms": 4.6,
   "odrzucone_w_routerze": 1943,
   "klatki_utracone": 61,
+  "korekta_wyrownania_klatki": 0,
   "klatki_porownane": 288,
-  "psnr_db": 18.792,
-  "ssim": 0.46097,
-  "vmaf": 18.829,
+  "psnr_db": 18.348,
+  "ssim": 0.44175,
+  "vmaf": 18.9,
   "vmaf_min": 0.0,
-  "vmaf_p5": 2.069,
+  "vmaf_p5": 2.513,
   "zamrozenia_liczba": 4,
   "zamrozenia_czas_s": 1.583,
-  "mos_szacowany": 1.75
+  "mos_szacowany": 1.76
 }

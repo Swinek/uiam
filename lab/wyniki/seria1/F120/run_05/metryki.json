@@ -27,13 +27,14 @@
   "tlo_utrata_proc": 10.403,
   "tlo_odebrane_mbps": 7.51,
   "klatki_utracone": 38,
+  "korekta_wyrownania_klatki": -1,
   "klatki_porownane": 288,
-  "psnr_db": 15.026,
-  "ssim": 0.38734,
-  "vmaf": 10.849,
+  "psnr_db": 15.043,
+  "ssim": 0.38494,
+  "vmaf": 11.016,
   "vmaf_min": 0.0,
-  "vmaf_p5": 0.404,
-  "zamrozenia_liczba": 6,
-  "zamrozenia_czas_s": 1.042,
-  "mos_szacowany": 1.43
+  "vmaf_p5": 0.403,
+  "zamrozenia_liczba": 5,
+  "zamrozenia_czas_s": 0.875,
+  "mos_szacowany": 1.44
 }

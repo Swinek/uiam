@@ -24,14 +24,15 @@
   "przerwy_rebuffering": 0,
   "najdluzsza_przerwa_ms": 5.2,
   "odrzucone_w_routerze": 1943,
-  "klatki_utracone": 61,
+  "klatki_utracone": 62,
+  "korekta_wyrownania_klatki": -1,
   "klatki_porownane": 288,
-  "psnr_db": 18.782,
-  "ssim": 0.46113,
-  "vmaf": 18.83,
+  "psnr_db": 17.785,
+  "ssim": 0.45195,
+  "vmaf": 17.821,
   "vmaf_min": 0.0,
-  "vmaf_p5": 2.036,
+  "vmaf_p5": 2.044,
   "zamrozenia_liczba": 4,
   "zamrozenia_czas_s": 1.583,
-  "mos_szacowany": 1.75
+  "mos_szacowany": 1.71
 }

@@ -167,7 +167,7 @@ def sensitivity(by, out):
     for j0 in (3.5, 6.5):   # granice poziomów: sieciowe | obiektywne | aplikacyjne
         ax.axvline(j0, color="white", lw=3)
     cb = fig.colorbar(im, ax=ax, fraction=0.025, pad=0.01)
-    cb.set_label("η² – udział zmienności wyjaśniony konfiguracją", color=INK2)
+    cb.set_label("η² (0–1)", color=INK2)
     ax.set_title("Czułość metryk: jak silnie każda metryka zależy od konfiguracji sieci/QoS (η², 0–1)",
                  loc="left")
     fig.tight_layout()

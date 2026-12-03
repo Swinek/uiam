@@ -25,6 +25,7 @@
   "najdluzsza_przerwa_ms": 13.2,
   "odrzucone_w_routerze": 0,
   "klatki_utracone": 0,
+  "korekta_wyrownania_klatki": 0,
   "klatki_porownane": 288,
   "psnr_db": 60.0,
   "ssim": 1.0,

@@ -27,6 +27,7 @@
   "tlo_utrata_proc": 17.961,
   "tlo_odebrane_mbps": 7.51,
   "klatki_utracone": 0,
+  "korekta_wyrownania_klatki": 0,
   "klatki_porownane": 288,
   "psnr_db": 60.0,
   "ssim": 1.0,
