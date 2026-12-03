@@ -1,0 +1,18 @@
+{
+  "wariant": "E4",
+  "scenariusz": "E",
+  "opis": "3 Mb/s + 100 ms",
+  "powtorzenie": 3,
+  "start": "2026-12-03T18:00:40",
+  "czas_nadawania_s": 18.13,
+  "cpu_zajetosc_proc": 3.3,
+  "obciazenie_lacza": null,
+  "tlo_mbps": null,
+  "konfiguracja": {
+    "tc": [
+      "qdisc replace dev eth1 root handle 1: netem delay 100ms",
+      "qdisc add dev eth1 parent 1:1 handle 10: tbf rate 3mbit burst 32kbit latency 400ms"
+    ],
+    "vyos": null
+  }
+}

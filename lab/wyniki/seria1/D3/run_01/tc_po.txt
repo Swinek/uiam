@@ -1,0 +1,5 @@
+qdisc tbf 8029: root refcnt 17 rate 3Mbit burst 4Kb lat 400ms 
+ Sent 6278998 bytes 4587 pkt (dropped 1943, overlimits 15649 requeues 0) 
+ backlog 0b 0p requeues 0
+class tbf 8029:1 parent 8029: 
+

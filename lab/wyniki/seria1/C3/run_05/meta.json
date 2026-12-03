@@ -1,0 +1,17 @@
+{
+  "wariant": "C3",
+  "scenariusz": "C",
+  "opis": "opóźnienie 50 ms, jitter 30 ms",
+  "powtorzenie": 5,
+  "start": "2026-12-03T18:22:37",
+  "czas_nadawania_s": 18.48,
+  "cpu_zajetosc_proc": 7.8,
+  "obciazenie_lacza": null,
+  "tlo_mbps": null,
+  "konfiguracja": {
+    "tc": [
+      "qdisc replace dev eth1 root netem delay 50ms 30ms"
+    ],
+    "vyos": null
+  }
+}

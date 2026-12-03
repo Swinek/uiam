@@ -1,0 +1,15 @@
+{
+  "wariant": "G085",
+  "scenariusz": "G",
+  "opis": "z QoS (priorytet EF), obciążenie 85%",
+  "powtorzenie": 3,
+  "start": "2026-12-03T18:03:15",
+  "czas_nadawania_s": 18.47,
+  "cpu_zajetosc_proc": 9.1,
+  "obciazenie_lacza": 0.85,
+  "tlo_mbps": 4.118,
+  "konfiguracja": {
+    "tc": [],
+    "vyos": "G.conf"
+  }
+}

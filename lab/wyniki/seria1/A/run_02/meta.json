@@ -1,0 +1,15 @@
+{
+  "wariant": "A",
+  "scenariusz": "A",
+  "opis": "transmisja referencyjna, bez zakłóceń",
+  "powtorzenie": 2,
+  "start": "2026-12-03T17:43:26",
+  "czas_nadawania_s": 18.18,
+  "cpu_zajetosc_proc": 3.7,
+  "obciazenie_lacza": null,
+  "tlo_mbps": null,
+  "konfiguracja": {
+    "tc": [],
+    "vyos": null
+  }
+}

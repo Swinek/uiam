@@ -1,0 +1,10 @@
+qdisc netem 1: root refcnt 17 limit 1000 delay 100ms seed 9747794802938483151
+ Sent 6278956 bytes 4586 pkt (dropped 1943, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc tbf 10: parent 1:1 rate 3Mbit burst 4Kb lat 400ms 
+ Sent 6278956 bytes 4586 pkt (dropped 1943, overlimits 43973 requeues 0) 
+ backlog 0b 0p requeues 0
+class netem 1:1 parent 1: leaf 10: 
+
+class tbf 10:1 parent 10: 
+

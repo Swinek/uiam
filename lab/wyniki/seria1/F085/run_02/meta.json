@@ -1,0 +1,15 @@
+{
+  "wariant": "F085",
+  "scenariusz": "F",
+  "opis": "bez QoS (FIFO), obciążenie 85%",
+  "powtorzenie": 2,
+  "start": "2026-12-03T17:51:21",
+  "czas_nadawania_s": 18.2,
+  "cpu_zajetosc_proc": 3.9,
+  "obciazenie_lacza": 0.85,
+  "tlo_mbps": 4.118,
+  "konfiguracja": {
+    "tc": [],
+    "vyos": "F.conf"
+  }
+}

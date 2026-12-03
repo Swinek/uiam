@@ -1,0 +1,15 @@
+{
+  "wariant": "G120",
+  "scenariusz": "G",
+  "opis": "z QoS (priorytet EF), obciążenie 120%",
+  "powtorzenie": 1,
+  "start": "2026-12-03T17:42:59",
+  "czas_nadawania_s": 18.12,
+  "cpu_zajetosc_proc": 4.4,
+  "obciazenie_lacza": 1.2,
+  "tlo_mbps": 7.51,
+  "konfiguracja": {
+    "tc": [],
+    "vyos": "G.conf"
+  }
+}

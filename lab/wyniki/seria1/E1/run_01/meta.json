@@ -1,0 +1,18 @@
+{
+  "wariant": "E1",
+  "scenariusz": "E",
+  "opis": "5 Mb/s + 50 ms",
+  "powtorzenie": 1,
+  "start": "2026-12-03T17:37:19",
+  "czas_nadawania_s": 18.16,
+  "cpu_zajetosc_proc": 5.4,
+  "obciazenie_lacza": null,
+  "tlo_mbps": null,
+  "konfiguracja": {
+    "tc": [
+      "qdisc replace dev eth1 root handle 1: netem delay 50ms",
+      "qdisc add dev eth1 parent 1:1 handle 10: tbf rate 5mbit burst 32kbit latency 400ms"
+    ],
+    "vyos": null
+  }
+}

@@ -1,0 +1,27 @@
+qdisc htb 1: root refcnt 17 r2q 10 default 0xb direct_packets_stat 0 direct_qlen 1000
+ Sent 25977342 bytes 19105 pkt (dropped 159, overlimits 10888 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc pfifo 803b: parent 1:b limit 100p
+ Sent 17036722 bytes 12579 pkt (dropped 159, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc pfifo 803a: parent 1:a limit 100p
+ Sent 8940620 bytes 6526 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+class htb 1:1 root rate 10Mbit ceil 10Mbit burst 1600b cburst 1600b
+ Sent 25977342 bytes 19105 pkt (dropped 0, overlimits 7413 requeues 0) 
+ backlog 0b 0p requeues 0
+ lended: 8038 borrowed: 0 giants: 0
+ tokens: 19007 ctokens: 19007
+
+class htb 1:a parent 1:1 leaf 803a: prio 0 rate 8Mbit ceil 10Mbit burst 15Kb cburst 1600b
+ Sent 8940620 bytes 6526 pkt (dropped 0, overlimits 275 requeues 0) 
+ backlog 0b 0p requeues 0
+ lended: 6526 borrowed: 0 giants: 0
+ tokens: 218593 ctokens: 2875
+
+class htb 1:b parent 1:1 leaf 803b: prio 7 rate 2Mbit ceil 10Mbit burst 15Kb cburst 1600b
+ Sent 17036722 bytes 12579 pkt (dropped 159, overlimits 3200 requeues 0) 
+ backlog 0b 0p requeues 0
+ lended: 4541 borrowed: 8038 giants: 0
+ tokens: -652 ctokens: 19007
+

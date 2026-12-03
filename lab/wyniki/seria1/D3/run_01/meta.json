@@ -1,0 +1,17 @@
+{
+  "wariant": "D3",
+  "scenariusz": "D",
+  "opis": "przepustowość 3 Mb/s (TBF)",
+  "powtorzenie": 1,
+  "start": "2026-12-03T17:36:52",
+  "czas_nadawania_s": 18.12,
+  "cpu_zajetosc_proc": 3.4,
+  "obciazenie_lacza": null,
+  "tlo_mbps": null,
+  "konfiguracja": {
+    "tc": [
+      "qdisc replace dev eth1 root tbf rate 3mbit burst 32kbit latency 400ms"
+    ],
+    "vyos": null
+  }
+}

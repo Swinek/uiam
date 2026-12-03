@@ -1,0 +1,12 @@
+qdisc htb 1: root refcnt 17 r2q 10 default 0x1 direct_packets_stat 0 direct_qlen 1000
+ Sent 21574084 bytes 15863 pkt (dropped 87, overlimits 11541 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc pfifo 8053: parent 1:1 limit 100p
+ Sent 21574084 bytes 15863 pkt (dropped 87, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+class htb 1:1 root leaf 8053: prio 7 rate 10Mbit ceil 10Mbit burst 15Kb cburst 1600b
+ Sent 21574084 bytes 15863 pkt (dropped 87, overlimits 11541 requeues 0) 
+ backlog 0b 0p requeues 0
+ lended: 15863 borrowed: 0 giants: 0
+ tokens: 190793 ctokens: 18793
+

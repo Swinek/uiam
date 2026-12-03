@@ -1,0 +1,17 @@
+{
+  "wariant": "D2",
+  "scenariusz": "D",
+  "opis": "przepustowość 5 Mb/s (TBF)",
+  "powtorzenie": 4,
+  "start": "2026-12-03T18:11:14",
+  "czas_nadawania_s": 18.48,
+  "cpu_zajetosc_proc": 8.8,
+  "obciazenie_lacza": null,
+  "tlo_mbps": null,
+  "konfiguracja": {
+    "tc": [
+      "qdisc replace dev eth1 root tbf rate 5mbit burst 32kbit latency 400ms"
+    ],
+    "vyos": null
+  }
+}

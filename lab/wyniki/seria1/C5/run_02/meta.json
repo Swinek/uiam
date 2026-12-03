@@ -1,0 +1,17 @@
+{
+  "wariant": "C5",
+  "scenariusz": "C",
+  "opis": "opóźnienie 100 ms, jitter 30 ms",
+  "powtorzenie": 2,
+  "start": "2026-12-03T17:46:32",
+  "czas_nadawania_s": 18.15,
+  "cpu_zajetosc_proc": 4.3,
+  "obciazenie_lacza": null,
+  "tlo_mbps": null,
+  "konfiguracja": {
+    "tc": [
+      "qdisc replace dev eth1 root netem delay 100ms 30ms"
+    ],
+    "vyos": null
+  }
+}
