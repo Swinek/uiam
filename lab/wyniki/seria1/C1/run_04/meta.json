@@ -1,0 +1,17 @@
+{
+  "wariant": "C1",
+  "scenariusz": "C",
+  "opis": "opóźnienie 20 ms, jitter 10 ms",
+  "powtorzenie": 4,
+  "start": "2026-12-03T18:08:11",
+  "czas_nadawania_s": 18.46,
+  "cpu_zajetosc_proc": 8.5,
+  "obciazenie_lacza": null,
+  "tlo_mbps": null,
+  "konfiguracja": {
+    "tc": [
+      "qdisc replace dev eth1 root netem delay 20ms 10ms"
+    ],
+    "vyos": null
+  }
+}

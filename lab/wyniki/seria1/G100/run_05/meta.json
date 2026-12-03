@@ -1,0 +1,15 @@
+{
+  "wariant": "G100",
+  "scenariusz": "G",
+  "opis": "z QoS (priorytet EF), obciążenie 100%",
+  "powtorzenie": 5,
+  "start": "2026-12-03T18:31:31",
+  "czas_nadawania_s": 18.43,
+  "cpu_zajetosc_proc": 8.5,
+  "obciazenie_lacza": 1.0,
+  "tlo_mbps": 5.572,
+  "konfiguracja": {
+    "tc": [],
+    "vyos": "G.conf"
+  }
+}

@@ -1,0 +1,25 @@
+# --- Surowe dane z pomiarów (duże; odtwarzalne: py lab/pomiary.py, py lab/analiza.py) ---
+lab/wyniki/**/*.pcap
+lab/wyniki/**/*.ts
+lab/wyniki/**/vmaf.json
+lab/wyniki/**/zamrozenia.txt
+lab/wyniki/**/iperf_*.json
+lab/wyniki/**/*.log
+
+# Przebiegi próbne i testowe (katalogi zaczynające się od _)
+lab/wyniki/_*/
+
+# --- Wideo i obrazy systemów ---
+# Do repozytorium trafia tylko materiał nadawany w pomiarach: lab/media/video_tx.ts
+*.mov
+*.mp4
+*.mkv
+*.y4m
+*.iso
+*.tar
+/video_ref.ts
+lab/media/video_ref.ts
+
+# --- Python ---
+__pycache__/
+*.pyc

@@ -1,0 +1,15 @@
+{
+  "wariant": "F100",
+  "scenariusz": "F",
+  "opis": "bez QoS (FIFO), obciążenie 100%",
+  "powtorzenie": 1,
+  "start": "2026-12-03T17:41:20",
+  "czas_nadawania_s": 18.18,
+  "cpu_zajetosc_proc": 7.2,
+  "obciazenie_lacza": 1.0,
+  "tlo_mbps": 5.572,
+  "konfiguracja": {
+    "tc": [],
+    "vyos": "F.conf"
+  }
+}

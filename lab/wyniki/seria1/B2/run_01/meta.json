@@ -1,0 +1,17 @@
+{
+  "wariant": "B2",
+  "scenariusz": "B",
+  "opis": "utrata pakietów 5%",
+  "powtorzenie": 1,
+  "start": "2026-12-03T17:33:19",
+  "czas_nadawania_s": 18.12,
+  "cpu_zajetosc_proc": 3.0,
+  "obciazenie_lacza": null,
+  "tlo_mbps": null,
+  "konfiguracja": {
+    "tc": [
+      "qdisc replace dev eth1 root netem loss 5%"
+    ],
+    "vyos": null
+  }
+}

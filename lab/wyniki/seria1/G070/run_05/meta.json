@@ -1,0 +1,15 @@
+{
+  "wariant": "G070",
+  "scenariusz": "G",
+  "opis": "z QoS (priorytet EF), obciążenie 70%",
+  "powtorzenie": 5,
+  "start": "2026-12-03T18:28:39",
+  "czas_nadawania_s": 18.46,
+  "cpu_zajetosc_proc": 8.1,
+  "obciazenie_lacza": 0.7,
+  "tlo_mbps": 2.665,
+  "konfiguracja": {
+    "tc": [],
+    "vyos": "G.conf"
+  }
+}

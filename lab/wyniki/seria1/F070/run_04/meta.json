@@ -1,0 +1,15 @@
+{
+  "wariant": "F070",
+  "scenariusz": "F",
+  "opis": "bez QoS (FIFO), obciążenie 70%",
+  "powtorzenie": 4,
+  "start": "2026-12-03T18:14:29",
+  "czas_nadawania_s": 18.49,
+  "cpu_zajetosc_proc": 8.8,
+  "obciazenie_lacza": 0.7,
+  "tlo_mbps": 2.665,
+  "konfiguracja": {
+    "tc": [],
+    "vyos": "F.conf"
+  }
+}

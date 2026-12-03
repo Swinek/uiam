@@ -1,0 +1,15 @@
+{
+  "wariant": "F120",
+  "scenariusz": "F",
+  "opis": "bez QoS (FIFO), obciążenie 120%",
+  "powtorzenie": 3,
+  "start": "2026-12-03T18:05:22",
+  "czas_nadawania_s": 18.46,
+  "cpu_zajetosc_proc": 8.5,
+  "obciazenie_lacza": 1.2,
+  "tlo_mbps": 7.51,
+  "konfiguracja": {
+    "tc": [],
+    "vyos": "F.conf"
+  }
+}

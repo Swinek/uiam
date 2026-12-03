@@ -1,0 +1,17 @@
+{
+  "wariant": "D1",
+  "scenariusz": "D",
+  "opis": "przepustowość 10 Mb/s (TBF)",
+  "powtorzenie": 2,
+  "start": "2026-12-03T17:46:59",
+  "czas_nadawania_s": 18.19,
+  "cpu_zajetosc_proc": 4.7,
+  "obciazenie_lacza": null,
+  "tlo_mbps": null,
+  "konfiguracja": {
+    "tc": [
+      "qdisc replace dev eth1 root tbf rate 10mbit burst 32kbit latency 400ms"
+    ],
+    "vyos": null
+  }
+}

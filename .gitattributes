@@ -1,0 +1,9 @@
+# Skrypty i konfiguracje uruchamiane w kontenerach Linux muszą mieć końce linii LF
+*.sh        text eol=lf
+*.conf      text eol=lf
+Dockerfile  text eol=lf
+*.yml       text eol=lf
+*.py        text eol=lf
+
+# Materiał wideo (MPEG-TS) - plik binarny, nie TypeScript
+*.ts        binary

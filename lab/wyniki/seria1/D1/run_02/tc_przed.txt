@@ -1,0 +1,4 @@
+qdisc tbf 8049: root refcnt 17 rate 10Mbit burst 4Kb lat 400ms 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+class tbf 8049:1 parent 8049: 
