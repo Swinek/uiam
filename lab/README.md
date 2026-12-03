@@ -37,7 +37,9 @@ W przeglądarce otwiera się prosta strona `http://localhost:8765` z przyciskami
 - Przyciski ułożone są w te same 5 testów co film `wyniki/seria1/porownanie_qos.mp4`
   (A/B1, C2/C3, D2/D3, F070/F120, F120/G120); pod „Wszystkie warianty" są wszystkie 23.
 - Kliknięcie zmienia konfigurację routera w trakcie transmisji (VyOS `commit` + `tc`), zwykle w kilka sekund;
-  transmisja się nie przerywa, a efekt od razu widać w oknie ffplay.
+  transmisja się nie przerywa. Okno ffplay otwiera się wtedy na nowo (obraz wraca po 1-2 s), bo ffplay nie nadrabia
+  opóźnienia nagromadzonego przy przeciążeniu i potrafi się wyłączyć na uszkodzonych danych; zamknięte okno panel też
+  sam otwiera ponownie.
 - „Zakończ pokaz" albo Ctrl+C w terminalu zamyka okno i przywraca router do stanu bez zakłóceń.
 - Potrzebny ffplay (FFmpeg: `winget install Gyan.FFmpeg`); przy pierwszym uruchomieniu Windows zapyta o zgodę zapory
   dla ffplay - trzeba ją dać, inaczej okno zostanie czarne.

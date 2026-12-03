@@ -81,7 +81,7 @@ def setup():
 
 def stop_processes():
     for h in HOSTS:
-        sh(h, "pkill -x vlc; pkill -x iperf3; pkill -x tcpdump; pkill -x socat; true", check=False)
+        sh(h, "pkill -x vlc; pkill -x ffmpeg; pkill -x iperf3; pkill -x tcpdump; pkill -x socat; true", check=False)
     sh("vyos", "pkill -x tcpdump; true", check=False)
 
 

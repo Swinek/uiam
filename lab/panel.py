@@ -24,6 +24,21 @@ HERE = pathlib.Path(__file__).resolve().parent
 
 stan = {"wariant": None, "przelaczanie": False, "blad": None}
 koniec = threading.Event()
+TYTUL = "Odbiorca H2 (przez VyOS)"
+okno = {"wlaczone": False, "proces": None}
+okno_lock = threading.Lock()
+
+
+def otworz_okno():
+    """(Ponownie) otwiera okno ffplay. Świeży odtwarzacz po każdej zmianie scenariusza: ffplay nie nadrabia
+    opóźnienia nagromadzonego przy przeciążeniu, a uszkodzone dane z poprzedniego scenariusza potrafią go wyłączyć."""
+    if not okno["wlaczone"]:
+        return
+    with okno_lock:
+        if okno["proces"] and okno["proces"].poll() is None:
+            okno["proces"].kill()
+            okno["proces"].wait()
+        okno["proces"] = demo.start_viewer(TYTUL)
 
 
 def przelacz(nazwa):
@@ -31,6 +46,7 @@ def przelacz(nazwa):
     try:
         demo.apply(nazwa)
         stan["wariant"] = nazwa
+        otworz_okno()
     except Exception as e:
         stan["blad"] = f"Nie udało się przełączyć na {nazwa}: {e}"
     finally:
@@ -47,7 +63,10 @@ class Panel(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(dane)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        self.wfile.write(dane)
+        try:
+            self.wfile.write(dane)
+        except ConnectionError:   # przeglądarka zamknęła połączenie - bez znaczenia
+            pass
 
     def do_GET(self):
         path = urllib.parse.urlparse(self.path).path
@@ -97,7 +116,8 @@ def main():
     lab.stop_processes()
     przelacz("A")
     demo.start_stream()
-    viewer = None if a.bez_okna else demo.start_viewer("Odbiorca H2 (przez VyOS)")
+    okno["wlaczone"] = not a.bez_okna
+    otworz_okno()
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     adres = f"http://localhost:{a.port}"
     log(f"Sterowanie pokazem: {adres}   (Ctrl+C albo przycisk Zakończ pokaz kończy pokaz)")
@@ -105,13 +125,17 @@ def main():
         webbrowser.open(adres)
     try:
         while not koniec.wait(0.5):
-            pass
+            p = okno["proces"]
+            if p and p.poll() is not None and not stan["przelaczanie"]:   # ffplay zamknięty albo się wysypał
+                log("Okno ffplay zamknięte - otwieram ponownie.")
+                otworz_okno()
     except KeyboardInterrupt:
         pass
     finally:
         srv.shutdown()
-        if viewer:
-            viewer.terminate()
+        okno["wlaczone"] = False
+        if okno["proces"]:
+            okno["proces"].kill()
         lab.stop_processes()
         lab.apply_variant("A")
         log("Pokaz zakończony, router bez zakłóceń.")

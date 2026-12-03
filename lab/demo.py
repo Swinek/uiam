@@ -26,16 +26,18 @@ VIEW_PORT = 5006   # port na Windows, na którym ffplay odbiera strumień przeka
 def start_stream():
     # H2: wszystko, co dotarło przez router na port 5004, przekazuje dalej do Windows (Docker Desktop: host.docker.internal)
     dx("h2", "socat", "-u", f"UDP-RECV:{lab.VIDEO_PORT}", f"UDP-SENDTO:host.docker.internal:{VIEW_PORT}", detach=True)
-    # H1: materiał w pętli
-    dx("h1", "runuser", "-u", "vlc", "--", "cvlc", "-q", "-I", "dummy", "--loop", "/media/video_tx.ts",
-       "--sout", f"#rtp{{dst={lab.H2_IP},port={lab.VIDEO_PORT},mux=ts}}", detach=True)
+    # H1: materiał w pętli. ffmpeg -stream_loop, a nie VLC --loop: VLC przy każdym zapętleniu (co 19 s) cofa znaczniki
+    # czasu do zera i ffplay po takim skoku potrafi zawiesić obraz; ffmpeg przesuwa je i strumień jest ciągły.
+    # Zwykły MPEG-TS po UDP (bez RTP): odbiornik RTP w ffplay przy jitterze/stratach potrafi się wyłączyć.
+    dx("h1", "ffmpeg", "-hide_banner", "-loglevel", "error", "-re", "-stream_loop", "-1", "-i", "/media/video_tx.ts",
+       "-c", "copy", "-f", "mpegts", f"udp://{lab.H2_IP}:{lab.VIDEO_PORT}?pkt_size=1316", detach=True)
 
 
 def start_viewer(title):
     ffplay = __import__("analiza").find_tool("ffplay")
-    return subprocess.Popen([ffplay, "-hide_banner", "-loglevel", "error", "-window_title", title,
-                             "-fflags", "nobuffer", "-flags", "low_delay", "-framedrop",
-                             "-x", "960", "-y", "540", f"rtp://0.0.0.0:{VIEW_PORT}"])
+    return subprocess.Popen([ffplay, "-hide_banner", "-loglevel", "fatal", "-window_title", title,
+                             "-fflags", "nobuffer+discardcorrupt", "-flags", "low_delay", "-sync", "video", "-framedrop",
+                             "-x", "960", "-y", "540", f"udp://0.0.0.0:{VIEW_PORT}?overrun_nonfatal=1&fifo_size=50000"])
 
 
 LEAF_NAMES = {"1:a": "wideo (EF)", "1:b": "tło", "1:1": "wspólna FIFO"}
