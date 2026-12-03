@@ -19,6 +19,7 @@ lab/wyniki/_*/
 *.tar
 /video_ref.ts
 lab/media/video_ref.ts
+lab/media/film_*.ts
 
 # --- Python ---
 __pycache__/

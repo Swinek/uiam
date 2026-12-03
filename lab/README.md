@@ -44,6 +44,10 @@ W przeglądarce otwiera się prosta strona `http://localhost:8765` z przyciskami
 - Potrzebny ffplay (FFmpeg: `winget install Gyan.FFmpeg`); przy pierwszym uruchomieniu Windows zapyta o zgodę zapory
   dla ffplay - trzeba ją dać, inaczej okno zostanie czarne.
 - Port zajęty? `py panel.py --port 8766`.
+- Własny, dłuższy film zamiast 19-sekundowej pętli: `py panel.py --film C:\ścieżkaig_buck_bunny_1080p_h264.mov`.
+  Przy pierwszym użyciu panel konwertuje go (ok. 1 min na 10 min filmu) do parametrów materiału z pomiarów
+  (1280×720, 24 kl./s, H.264 4 Mb/s CBR, klatka kluczowa co 1 s) - inaczej scenariusze D i F/G nie działałyby jak
+  w pomiarach. Wynik trafia do `media/film_*.ts` (poza repozytorium, za duży na GitHuba) i jest używany ponownie.
 
 Wersja terminalowa (Enter = następny wariant): `py demo.py F120 G120`.
 

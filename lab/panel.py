@@ -1,7 +1,8 @@
-"""Pokaz na żywo: obraz w osobnym oknie ffplay (jak demo.py), a scenariusze przełącza się przyciskami na stronie.
+r"""Pokaz na żywo: obraz w osobnym oknie ffplay (jak demo.py), a scenariusze przełącza się przyciskami na stronie.
 
     py panel.py                 # laboratorium + okno ffplay + strona http://localhost:8765
     py panel.py --port 8766     # inny port
+    py panel.py --film C:\ścieżka\film.mov   # własny, np. długi film (jednorazowa konwersja)
 
 H1 nadaje film w pętli przez VyOS do H2, H2 przekazuje odebrany strumień do Windows (port 5006),
 a ffplay pokazuje go w osobnym oknie. Zmiana scenariusza działa w trakcie odtwarzania (kilka sekund).
@@ -11,6 +12,7 @@ import argparse
 import http.server
 import json
 import pathlib
+import subprocess
 import threading
 import urllib.parse
 import webbrowser
@@ -39,6 +41,30 @@ def otworz_okno():
             okno["proces"].kill()
             okno["proces"].wait()
         okno["proces"] = demo.start_viewer(TYTUL)
+
+
+def przygotuj_film(zrodlo):
+    """Jednorazowo konwertuje dowolny film do parametrów materiału z pomiarów (1280x720, 24 kl./s, H.264 4 Mb/s CBR,
+    klatka kluczowa co 1 s), żeby scenariusze z limitem przepustowości i obciążeniem działały jak w pomiarach.
+    Wynik trafia do lab/media/film_<nazwa>.ts (poza repozytorium) i jest używany ponownie przy kolejnych pokazach."""
+    zrodlo = pathlib.Path(zrodlo)
+    if not zrodlo.is_file():
+        raise SystemExit(f"Nie ma pliku: {zrodlo}")
+    nazwa = "film_" + "".join(c if c.isalnum() else "_" for c in zrodlo.stem) + ".ts"
+    cel = HERE / "media" / nazwa
+    if cel.exists() and cel.stat().st_mtime >= zrodlo.stat().st_mtime:
+        return nazwa
+    log(f"Konwertuję {zrodlo.name} do parametrów pomiarowych (jednorazowo, kilka minut)...")
+    tmp = cel.with_suffix(".tmp.ts")
+    import analiza
+    subprocess.run([analiza.FFMPEG, "-hide_banner", "-loglevel", "error", "-stats", "-y", "-i", str(zrodlo), "-map", "0:v:0",
+                    "-vf", "scale=1280:720,fps=24,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast",
+                    "-profile:v", "high", "-b:v", "4M", "-minrate", "4M", "-maxrate", "4M", "-bufsize", "2M",
+                    "-x264-params", "nal-hrd=cbr", "-g", "24", "-keyint_min", "24", "-sc_threshold", "0",
+                    "-an", "-f", "mpegts", str(tmp)], check=True)
+    tmp.replace(cel)
+    log(f"Gotowe: media/{nazwa}")
+    return nazwa
 
 
 def przelacz(nazwa):
@@ -102,6 +128,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--bez-okna", action="store_true", help="nie otwieraj ffplay (np. własny odtwarzacz na porcie 5006)")
+    ap.add_argument("--film", help="własny (np. długi) film zamiast 19-sekundowego media/video_tx.ts; "
+                                   "przy pierwszym użyciu konwertowany do parametrów z pomiarów")
     ap.add_argument("--bez-przegladarki", action="store_true", help="nie otwieraj strony automatycznie")
     a = ap.parse_args()
 
@@ -112,10 +140,11 @@ def main():
     except OSError:
         raise SystemExit(f"Port {a.port} jest zajęty przez inny program - uruchom: py panel.py --port {a.port + 1}")
 
+    film = przygotuj_film(a.film) if a.film else "video_tx.ts"
     lab.setup()
     lab.stop_processes()
     przelacz("A")
-    demo.start_stream()
+    demo.start_stream(film)
     okno["wlaczone"] = not a.bez_okna
     otworz_okno()
     threading.Thread(target=srv.serve_forever, daemon=True).start()

@@ -23,14 +23,17 @@ from scenariusze import VARIANTS
 VIEW_PORT = 5006   # port na Windows, na którym ffplay odbiera strumień przekazany z H2
 
 
-def start_stream():
+def start_stream(film="video_tx.ts"):
+    """film: nazwa pliku w lab/media (w kontenerze /media)."""
     # H2: wszystko, co dotarło przez router na port 5004, przekazuje dalej do Windows (Docker Desktop: host.docker.internal)
     dx("h2", "socat", "-u", f"UDP-RECV:{lab.VIDEO_PORT}", f"UDP-SENDTO:host.docker.internal:{VIEW_PORT}", detach=True)
     # H1: materiał w pętli. ffmpeg -stream_loop, a nie VLC --loop: VLC przy każdym zapętleniu (co 19 s) cofa znaczniki
     # czasu do zera i ffplay po takim skoku potrafi zawiesić obraz; ffmpeg przesuwa je i strumień jest ciągły.
     # Zwykły MPEG-TS po UDP (bez RTP): odbiornik RTP w ffplay przy jitterze/stratach potrafi się wyłączyć.
-    dx("h1", "ffmpeg", "-hide_banner", "-loglevel", "error", "-re", "-stream_loop", "-1", "-i", "/media/video_tx.ts",
-       "-c", "copy", "-f", "mpegts", f"udp://{lab.H2_IP}:{lab.VIDEO_PORT}?pkt_size=1316", detach=True)
+    # bitrate=6M: równomierne wysyłanie jak w VLC; bez tego ffmpeg wypuszcza klatkę kluczową jedną paczką pakietów,
+    # która przepełnia kolejkę 100 pakietów w routerze i wideo traci pakiety nawet w klasie priorytetowej (G).
+    dx("h1", "ffmpeg", "-hide_banner", "-loglevel", "error", "-re", "-stream_loop", "-1", "-i", f"/media/{film}",
+       "-c", "copy", "-f", "mpegts", f"udp://{lab.H2_IP}:{lab.VIDEO_PORT}?pkt_size=1316&bitrate=6000000&burst_bits=100000", detach=True)
 
 
 def start_viewer(title):
