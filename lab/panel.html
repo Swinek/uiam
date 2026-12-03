@@ -5,7 +5,8 @@
 <title>Sterowanie pokazem QoS</title>
 </head>
 <body>
-<b>Teraz:</b> <span id="teraz">uruchamianie…</span> <span id="blad"></span>
+<div style="font-size:44px;font-weight:bold;color:#e00;background:#ff0;padding:8px 12px">Teraz: <span id="teraz">uruchamianie…</span></div>
+<span id="blad" style="color:#e00;font-weight:bold"></span>
 <br><small>Obraz jest w osobnym oknie ffplay. Zmiana trwa kilka sekund.</small>
 
 <table cellpadding="6">
@@ -61,7 +62,13 @@ async function odswiez() {
   if (!zbudowane) zbuduj(s.warianty);
   $("teraz").textContent = s.przelaczanie ? "przełączanie…" : (s.opis || "uruchamianie…");
   $("blad").textContent = s.blad || "";
-  for (const b of document.querySelectorAll("button[data-w]")) b.disabled = s.przelaczanie;
+  for (const b of document.querySelectorAll("button[data-w]")) {
+    b.disabled = s.przelaczanie;
+    const aktywny = b.dataset.w === s.wariant;
+    b.style.background = aktywny ? "#ff0" : "";
+    b.style.fontWeight = aktywny ? "bold" : "";
+    b.style.outline = aktywny ? "3px solid #e00" : "";
+  }
 }
 
 document.addEventListener("click", e => {
