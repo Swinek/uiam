@@ -25,15 +25,20 @@ VIEW_PORT = 5006   # port na Windows, na którym ffplay odbiera strumień przeka
 
 def start_stream(film="video_tx.ts"):
     """film: nazwa pliku w lab/media (w kontenerze /media)."""
-    # H2: wszystko, co dotarło przez router na port 5004, przekazuje dalej do Windows (Docker Desktop: host.docker.internal)
-    dx("h2", "socat", "-u", f"UDP-RECV:{lab.VIDEO_PORT}", f"UDP-SENDTO:host.docker.internal:{VIEW_PORT}", detach=True)
+    # H2: odbiornik RTP jak w pomiarach (VLC). Bufor RTP układa pakiety z powrotem po numerach sekwencyjnych - netem
+    # z jitterem 10 ms przestawia kolejność pakietów (odstęp między nimi ~2,6 ms), a bez tego ffplay dostawał
+    # pomieszany strumień i obraz się zacinał, choć w pomiarach C2 daje VMAF 99,5. Odebrany strumień idzie dalej do
+    # Windows (Docker Desktop: host.docker.internal) jako zwykły MPEG-TS po UDP.
+    dx("h2", "runuser", "-u", "vlc", "--", "cvlc", "-q", "-I", "dummy", f"rtp://@:{lab.VIDEO_PORT}",
+       "--sout", f"#std{{access=udp,mux=ts,dst=host.docker.internal:{VIEW_PORT}}}", detach=True)
     # H1: materiał w pętli. ffmpeg -stream_loop, a nie VLC --loop: VLC przy każdym zapętleniu (co 19 s) cofa znaczniki
     # czasu do zera i ffplay po takim skoku potrafi zawiesić obraz; ffmpeg przesuwa je i strumień jest ciągły.
-    # Zwykły MPEG-TS po UDP (bez RTP): odbiornik RTP w ffplay przy jitterze/stratach potrafi się wyłączyć.
-    # bitrate=6M: równomierne wysyłanie jak w VLC; bez tego ffmpeg wypuszcza klatkę kluczową jedną paczką pakietów,
-    # która przepełnia kolejkę 100 pakietów w routerze i wideo traci pakiety nawet w klasie priorytetowej (G).
+    # RTP (MPEG-TS w RTP, jak w pomiarach) wysyłane przez udp:// z bitrate=6M: równomierne wysyłanie jak w VLC; bez
+    # tego ffmpeg wypuszcza klatkę kluczową jedną paczką pakietów, która przepełnia kolejkę 100 pakietów w routerze
+    # i wideo traci pakiety nawet w klasie priorytetowej (G). pkt_size 1328 = 12 B nagłówka RTP + 7 pakietów TS.
     dx("h1", "ffmpeg", "-hide_banner", "-loglevel", "error", "-re", "-stream_loop", "-1", "-i", f"/media/{film}",
-       "-c", "copy", "-f", "mpegts", f"udp://{lab.H2_IP}:{lab.VIDEO_PORT}?pkt_size=1316&bitrate=6000000&burst_bits=100000", detach=True)
+       "-c", "copy", "-f", "rtp_mpegts",
+       f"udp://{lab.H2_IP}:{lab.VIDEO_PORT}?pkt_size=1328&bitrate=6000000&burst_bits=100000", detach=True)
 
 
 def start_viewer(title):

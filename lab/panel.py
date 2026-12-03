@@ -32,8 +32,8 @@ okno_lock = threading.Lock()
 
 
 def otworz_okno():
-    """(Ponownie) otwiera okno ffplay. Świeży odtwarzacz po każdej zmianie scenariusza: ffplay nie nadrabia
-    opóźnienia nagromadzonego przy przeciążeniu, a uszkodzone dane z poprzedniego scenariusza potrafią go wyłączyć."""
+    """(Ponownie) otwiera okno ffplay. Okno zostaje otwarte przez cały pokaz; przycisk "Odśwież obraz" otwiera je
+    na nowo, gdy po przeciążeniu obraz zostaje w tyle (ffplay sam nie nadrabia nagromadzonego opóźnienia)."""
     if not okno["wlaczone"]:
         return
     with okno_lock:
@@ -72,7 +72,6 @@ def przelacz(nazwa):
     try:
         demo.apply(nazwa)
         stan["wariant"] = nazwa
-        otworz_okno()
     except Exception as e:
         stan["blad"] = f"Nie udało się przełączyć na {nazwa}: {e}"
     finally:
@@ -116,6 +115,9 @@ class Panel(http.server.BaseHTTPRequestHandler):
                 return self.wyslij(409, "text/plain; charset=utf-8", "trwa przełączanie".encode())
             stan["przelaczanie"] = True
             threading.Thread(target=przelacz, args=(nazwa,), daemon=True).start()
+            self.wyslij(202, "text/plain", b"ok")
+        elif url.path == "/api/odswiez":
+            threading.Thread(target=otworz_okno, daemon=True).start()
             self.wyslij(202, "text/plain", b"ok")
         elif url.path == "/api/koniec":
             self.wyslij(200, "text/plain", b"ok")

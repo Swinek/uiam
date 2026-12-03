@@ -91,6 +91,13 @@ def apply_variant(name):
     sh("vyos", "tc qdisc del dev eth1 root 2>/dev/null; true")
     # pliki F.conf/G.conf zaczynają się od "delete qos", więc reset i nowa konfiguracja idą w jednym commicie
     vyos_conf(v["vyos"] if v.get("vyos") else "reset.conf")
+    if v.get("vyos") and "htb" not in sh("vyos", "tc qdisc show dev eth1"):
+        # Ten sam plik co poprzednio (np. F070 -> F120): VyOS nie widzi zmiany i nie odtwarza kolejki, którą
+        # właśnie skasował tc. Wtedy osobny reset QoS i ponowne wczytanie.
+        vyos_conf("reset.conf")
+        vyos_conf(v["vyos"])
+        if "htb" not in sh("vyos", "tc qdisc show dev eth1"):
+            raise RuntimeError(f"VyOS: po wczytaniu {v['vyos']} brak kolejki QoS na eth1")
     for cmd in v.get("tc", []):
         dx("vyos", "tc", *cmd.split())
     return {"tc": v.get("tc", []), "vyos": v.get("vyos")}
