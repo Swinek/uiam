@@ -23,3 +23,6 @@ lab/media/video_ref.ts
 # --- Python ---
 __pycache__/
 *.pyc
+
+# Film porównawczy do prezentacji (wyj¹tek od *.mp4)
+!lab/wyniki/seria1/porownanie_qos.mp4
