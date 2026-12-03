@@ -1,0 +1,65 @@
+# Topologia ze slajdu 15:  H1 (wideo) --\
+#                                         VyOS --(eth1, wąskie gardło + QoS)--> H2 (odbiorca)
+#                      H3, H4 (tło) -----/
+# Adresy .254 to bramy mostów Dockera (host) - nie używamy ich do ruchu laboratorium.
+name: qoslab
+
+networks:
+  net_src:   # H1 <-> VyOS eth0
+    ipam: { config: [ { subnet: 10.10.1.0/24, gateway: 10.10.1.254 } ] }
+  net_dst:   # VyOS eth1 <-> H2   (interfejs wyjściowy z kolejką QoS)
+    ipam: { config: [ { subnet: 10.10.2.0/24, gateway: 10.10.2.254 } ] }
+  net_bg:    # H3, H4 <-> VyOS eth2
+    ipam: { config: [ { subnet: 10.10.3.0/24, gateway: 10.10.3.254 } ] }
+
+x-host: &host
+  image: qos-host:1
+  cap_add: [ NET_ADMIN, NET_RAW ]
+  volumes:
+    - ./media:/media:ro
+    - ./wyniki:/wyniki
+  stop_grace_period: 2s
+
+services:
+  vyos:
+    image: vyos:rolling-20261203
+    container_name: vyos
+    hostname: vyos
+    privileged: true
+    entrypoint: [ "/sbin/init" ]
+    volumes:
+      - /lib/modules:/lib/modules:ro
+      - ./wyniki:/wyniki
+      - ./vyos:/lab-vyos:ro
+    networks:
+      net_src: { ipv4_address: 10.10.1.1, interface_name: eth0 }
+      net_dst: { ipv4_address: 10.10.2.1, interface_name: eth1 }
+      net_bg:  { ipv4_address: 10.10.3.1, interface_name: eth2 }
+
+  h1:
+    <<: *host
+    container_name: h1
+    hostname: h1
+    environment: { ROUTER_IP: 10.10.1.1, LAB_NETS: "10.10.2.0/24 10.10.3.0/24" }
+    networks: { net_src: { ipv4_address: 10.10.1.10 } }
+
+  h2:
+    <<: *host
+    container_name: h2
+    hostname: h2
+    environment: { ROUTER_IP: 10.10.2.1, LAB_NETS: "10.10.1.0/24 10.10.3.0/24" }
+    networks: { net_dst: { ipv4_address: 10.10.2.10 } }
+
+  h3:
+    <<: *host
+    container_name: h3
+    hostname: h3
+    environment: { ROUTER_IP: 10.10.3.1, LAB_NETS: "10.10.1.0/24 10.10.2.0/24" }
+    networks: { net_bg: { ipv4_address: 10.10.3.10 } }
+
+  h4:
+    <<: *host
+    container_name: h4
+    hostname: h4
+    environment: { ROUTER_IP: 10.10.3.1, LAB_NETS: "10.10.1.0/24 10.10.2.0/24" }
+    networks: { net_bg: { ipv4_address: 10.10.3.11 } }
