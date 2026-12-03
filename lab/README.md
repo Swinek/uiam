@@ -30,19 +30,20 @@ można podać inne: `docker compose build --build-arg VYOS_ISO_URL=<adres ISO> v
 
 ## Pokaz na żywo (`panel.py`)
 
-`py panel.py` uruchamia laboratorium, H1 zaczyna nadawać film w pętli przez VyOS do H2, a w przeglądarce otwiera się
-panel: obraz odebrany przez H2 (dokładnie to, co przeszło przez router), przyciski scenariuszy, liczniki kolejek
-routera na żywo (pakiety/s, odrzucone/s) i średnie wyniki z pomiarów dla wybranego wariantu.
+`py panel.py` uruchamia laboratorium na żywo: H1 zaczyna nadawać film w pętli przez VyOS do H2, H2 przekazuje
+odebrany strumień do Windows, a obraz pokazuje się w **osobnym oknie ffplay** (dokładnie to, co przeszło przez router).
+W przeglądarce otwiera się prosta strona `http://localhost:8765` z przyciskami scenariuszy (zamiast Entera z `demo.py`).
 
 - Przyciski ułożone są w te same 5 testów co film `wyniki/seria1/porownanie_qos.mp4`
   (A/B1, C2/C3, D2/D3, F070/F120, F120/G120); pod „Wszystkie warianty" są wszystkie 23.
-- Kliknięcie zmienia konfigurację routera w trakcie transmisji (VyOS `commit` + `tc`), zwykle w kilka-kilkanaście
-  sekund; transmisja się nie przerywa.
-- „Zakończ pokaz" albo Ctrl+C w terminalu przywraca router do stanu bez zakłóceń.
-- Obraz idzie do przeglądarki przez `docker exec` (FFmpeg w H2 -> klatki JPEG), więc nie trzeba ffplay ani zgody zapory.
+- Kliknięcie zmienia konfigurację routera w trakcie transmisji (VyOS `commit` + `tc`), zwykle w kilka sekund;
+  transmisja się nie przerywa, a efekt od razu widać w oknie ffplay.
+- „Zakończ pokaz" albo Ctrl+C w terminalu zamyka okno i przywraca router do stanu bez zakłóceń.
+- Potrzebny ffplay (FFmpeg: `winget install Gyan.FFmpeg`); przy pierwszym uruchomieniu Windows zapyta o zgodę zapory
+  dla ffplay - trzeba ją dać, inaczej okno zostanie czarne.
 - Port zajęty? `py panel.py --port 8766`.
 
-Wersja terminalowa (bez przeglądarki, okno ffplay, Enter = następny wariant): `py demo.py F120 G120`.
+Wersja terminalowa (Enter = następny wariant): `py demo.py F120 G120`.
 
 ## Pomiary i analiza
 
