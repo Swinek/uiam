@@ -4,7 +4,8 @@
 
 Tworzy wyniki/<sesja>/wykresy/:
   1_F_vs_G.png            - kluczowe porównanie: jakość, utrata i opóźnienie wideo w funkcji obciążenia
-  2_scenariusze_A-E.png   - VMAF, utrata pakietów i jitter dla wszystkich wariantów A-E
+  2_scenariusze_A-E.png   - zbiorczo dla wariantów A-E: VMAF, utrata, jitter, średnie opóźnienie, czas zamrożeń
+                            (średnia z powtórzeń, wąsy: 95% przedział ufności)
   3_czulosc_metryk.png    - które metryki najmocniej zależą od konfiguracji (eta^2 z jednoczynnikowej ANOVA)
   czulosc_metryk.csv      - te same liczby w tabeli
 """
@@ -112,14 +113,18 @@ def fig_ae(by, out):
              if v in by]
     if not order:
         return
-    panels = [("vmaf", "VMAF (wyżej = lepiej)"), ("utrata_proc", "utrata pakietów [%]"),
-              ("jitter_sredni_ms", "jitter, RFC 3550 [ms]")]
-    fig, axes = plt.subplots(3, 1, figsize=(12, 8.5), sharex=True)
+    panels = [("vmaf", "VMAF [0–100] (wyżej = lepiej)"), ("utrata_proc", "utrata pakietów [%]"),
+              ("jitter_sredni_ms", "jitter, RFC 3550 [ms]"), ("opoznienie_srednie_ms", "średnie opóźnienie [ms]"),
+              ("zamrozenia_czas_s", "łączny czas zamrożeń obrazu [s]")]
+    fig, axes = plt.subplots(len(panels), 1, figsize=(12, 13), sharex=True)
     x = range(len(order))
     for ax, (key, title) in zip(axes, panels):
         ms, cis = zip(*[mean_ci(vals(by, v, key)) for v in order])
-        ax.bar(x, ms, yerr=cis, color=BLUE, width=0.62, capsize=3, error_kw=dict(ecolor=INK2, lw=1))
+        low = [min(c, m) for m, c in zip(ms, cis)]   # metryki nieujemne: wąs nie schodzi poniżej zera
+        ax.bar(x, ms, yerr=[low, cis], color=BLUE, width=0.62, capsize=3, error_kw=dict(ecolor=INK2, lw=1))
         ax.set_title(title, loc="left")
+        if key == "vmaf":
+            ax.set_ylim(0, 100)
         prev = None
         for i, v in enumerate(order):   # separatory między scenariuszami
             if prev and v[0] != prev[0]:
@@ -135,6 +140,8 @@ def fig_ae(by, out):
                               xytext=(0, -32), textcoords="offset points", ha="center", color=INK2, fontsize=9)
     fig.suptitle("Scenariusze A-E: jak każdy parametr sieci zmienia jakość wideo", x=0.01, ha="left",
                  fontsize=12, fontweight="bold", color=INK)
+    fig.text(0.01, -0.01, "Słupki: średnia z powtórzeń danego wariantu; wąsy: 95% przedział ufności (rozkład t).",
+             color=INK2, fontsize=9)
     fig.tight_layout()
     fig.savefig(out / "2_scenariusze_A-E.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
