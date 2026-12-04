@@ -30,21 +30,24 @@ można podać inne: `docker compose build --build-arg VYOS_ISO_URL=<adres ISO> v
 
 ## Pokaz na żywo (`panel.py`)
 
-`py panel.py` uruchamia laboratorium na żywo: H1 zaczyna nadawać film w pętli przez VyOS do H2, H2 przekazuje
-odebrany strumień do Windows, a obraz pokazuje się w **osobnym oknie ffplay** (dokładnie to, co przeszło przez router).
+`py panel.py` uruchamia laboratorium na żywo: H1 nadaje film w pętli przez RTP (jak w pomiarach) przez VyOS do H2,
+VLC na H2 odbiera go tak samo jak w pomiarach (`--demux=dump`, bufor RTP układa kolejność pakietów) i przekazuje
+strumień bajt w bajt do Windows, a obraz pokazuje się w **osobnym oknie ffplay**. ffplay dekoduje go tym samym
+dekoderem FFmpeg co analiza VMAF, więc zakłócenia wyglądają tak samo jak w `odebrane.ts` z pomiarów
+(`odebrane.ts` najlepiej też oglądać w ffplay - inne odtwarzacze inaczej ukrywają brakujące fragmenty obrazu).
 W przeglądarce otwiera się prosta strona `http://localhost:8765` z przyciskami scenariuszy (zamiast Entera z `demo.py`).
 
 - Przyciski ułożone są w te same 5 testów co film `wyniki/seria1/porownanie_qos.mp4`
-  (A/B1, C2/C3, D2/D3, F070/F120, F120/G120); pod „Wszystkie warianty" są wszystkie 23.
+  (A/B1, C2/C3, D2/D3, F070/F120, F120/G120); pod „Wszystkie scenariusze" są wszystkie 23, z kodami A-G.
 - Kliknięcie zmienia konfigurację routera w trakcie transmisji (VyOS `commit` + `tc`), zwykle w kilka sekund;
-  transmisja się nie przerywa. Okno ffplay otwiera się wtedy na nowo (obraz wraca po 1-2 s), bo ffplay nie nadrabia
-  opóźnienia nagromadzonego przy przeciążeniu i potrafi się wyłączyć na uszkodzonych danych; zamknięte okno panel też
-  sam otwiera ponownie.
+  transmisja się nie przerywa i okno ffplay zostaje otwarte przez cały pokaz.
+- Gdy po ciężkim scenariuszu (D3, F120) obraz zostaje w tyle albo stoi, przycisk „Odśwież obraz" otwiera okno na nowo.
+  Okno zamknięte albo wyłączone (np. na uszkodzonych danych) panel sam otwiera ponownie.
 - „Zakończ pokaz" albo Ctrl+C w terminalu zamyka okno i przywraca router do stanu bez zakłóceń.
 - Potrzebny ffplay (FFmpeg: `winget install Gyan.FFmpeg`); przy pierwszym uruchomieniu Windows zapyta o zgodę zapory
   dla ffplay - trzeba ją dać, inaczej okno zostanie czarne.
 - Port zajęty? `py panel.py --port 8766`.
-- Własny, dłuższy film zamiast 19-sekundowej pętli: `py panel.py --film C:\ścieżkaig_buck_bunny_1080p_h264.mov`.
+- Własny, dłuższy film zamiast 19-sekundowej pętli: `py panel.py --film C:\ścieżka\big_buck_bunny_1080p_h264.mov`.
   Przy pierwszym użyciu panel konwertuje go (ok. 1 min na 10 min filmu) do parametrów materiału z pomiarów
   (1280×720, 24 kl./s, H.264 4 Mb/s CBR, klatka kluczowa co 1 s) - inaczej scenariusze D i F/G nie działałyby jak
   w pomiarach. Wynik trafia do `media/film_*.ts` (poza repozytorium, za duży na GitHuba) i jest używany ponownie.

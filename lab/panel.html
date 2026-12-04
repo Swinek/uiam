@@ -31,13 +31,13 @@
 <script>
 const $ = id => document.getElementById(id);
 const GRUPY = [
-  ["Bez zakłóceń", /^A$/],
-  ["Utrata pakietów", /^B/],
-  ["Opóźnienie i jitter", /^C/],
-  ["Ograniczona przepustowość", /^D/],
-  ["Przepustowość + opóźnienie", /^E/],
-  ["Przeciążenie ruchem tła, bez QoS", /^F/],
-  ["Przeciążenie ruchem tła, z QoS", /^G/],
+  ["A. Bez zakłóceń", /^A$/],
+  ["B. Utrata pakietów", /^B/],
+  ["C. Opóźnienie i jitter", /^C/],
+  ["D. Ograniczona przepustowość", /^D/],
+  ["E. Przepustowość + opóźnienie", /^E/],
+  ["F. Przeciążenie ruchem tła, bez QoS", /^F/],
+  ["G. Przeciążenie ruchem tła, z QoS", /^G/],
 ];
 let zbudowane = false;
 
@@ -52,7 +52,10 @@ function zbuduj(warianty) {
     }
     $("wszystkie").append(p);
   }
-  for (const b of document.querySelectorAll("button[data-w]")) b.textContent = warianty[b.dataset.w];
+  for (const b of document.querySelectorAll("button[data-w]")) {
+    // w prawej kolumnie z kodem wariantu (A, B1, C2...), w testach z filmu sam opis
+    b.textContent = (b.closest("#wszystkie") ? b.dataset.w + ": " : "") + warianty[b.dataset.w];
+  }
   zbudowane = true;
 }
 

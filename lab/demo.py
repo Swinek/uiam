@@ -29,8 +29,12 @@ def start_stream(film="video_tx.ts"):
     # z jitterem 10 ms przestawia kolejność pakietów (odstęp między nimi ~2,6 ms), a bez tego ffplay dostawał
     # pomieszany strumień i obraz się zacinał, choć w pomiarach C2 daje VMAF 99,5. Odebrany strumień idzie dalej do
     # Windows (Docker Desktop: host.docker.internal) jako zwykły MPEG-TS po UDP.
-    dx("h2", "runuser", "-u", "vlc", "--", "cvlc", "-q", "-I", "dummy", f"rtp://@:{lab.VIDEO_PORT}",
-       "--sout", f"#std{{access=udp,mux=ts,dst=host.docker.internal:{VIEW_PORT}}}", detach=True)
+    # --demux=dump jak w pomiarach: strumień idzie dalej bajt w bajt, razem z uszkodzeniami. Przepakowanie przez
+    # --sout po cichu wyrzucało uszkodzone klatki i utrata pakietów (B) prawie nie była widoczna w oknie.
+    # Całość jako użytkownik vlc: potok utworzony przez roota jest dla VLC niedostępny do zapisu i nic nie wychodziło.
+    dx("h2", "runuser", "-u", "vlc", "--", "sh", "-c",
+       f"cvlc -q -I dummy rtp://@:{lab.VIDEO_PORT} --demux=dump --demuxdump-file=/dev/stdout"
+       f" | socat -u -b 1316 STDIN UDP-SENDTO:host.docker.internal:{VIEW_PORT}", detach=True)
     # H1: materiał w pętli. ffmpeg -stream_loop, a nie VLC --loop: VLC przy każdym zapętleniu (co 19 s) cofa znaczniki
     # czasu do zera i ffplay po takim skoku potrafi zawiesić obraz; ffmpeg przesuwa je i strumień jest ciągły.
     # RTP (MPEG-TS w RTP, jak w pomiarach) wysyłane przez udp:// z bitrate=6M: równomierne wysyłanie jak w VLC; bez
@@ -43,8 +47,10 @@ def start_stream(film="video_tx.ts"):
 
 def start_viewer(title):
     ffplay = __import__("analiza").find_tool("ffplay")
+    # Bez flag niskiego opóźnienia (nobuffer, discardcorrupt, low_delay, framedrop): zmieniały obraz - odrzucały
+    # uszkodzone pakiety i spóźnione klatki, więc na żywo wyglądało inaczej niż odebrane.ts z pomiarów.
+    # Teraz ffplay dekoduje i wyświetla strumień tak samo jak przy odtwarzaniu tego pliku.
     return subprocess.Popen([ffplay, "-hide_banner", "-loglevel", "fatal", "-window_title", title,
-                             "-fflags", "nobuffer+discardcorrupt", "-flags", "low_delay", "-sync", "video", "-framedrop",
                              "-x", "960", "-y", "540", f"udp://0.0.0.0:{VIEW_PORT}?overrun_nonfatal=1&fifo_size=50000"])
 
 
